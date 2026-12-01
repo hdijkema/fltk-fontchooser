@@ -25,3 +25,11 @@ draw overrides the inherited group painter to supply one native field frame and
 shared child fill. Public font/value/popup APIs and native parent ownership remain.
 The private arrow follows native dropdown press timing; controls retain their input
 editing, Space activation and font-preview-specific popup behavior.
+
+## Font tab and effect delivery (2026-12-01)
+
+SDK 0.2 adds expanded(bool)/expanded(): an editable native input and persistent full
+native browser instead of the compact arrow. The mode switch is silent and forbidden
+while a popup is active. Original catalog indexes, literal names, MRU and one callback
+per user commit remain authoritative. The host supplies enough height for a 24-pixel
+input plus list.

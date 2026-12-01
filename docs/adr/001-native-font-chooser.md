@@ -53,3 +53,12 @@ The WinAPI driver creates transient ownership for modal/non-modal windows.
 Use that same mechanism instead of a Windows-only always-on-top workaround.
 Native ownership/raise-order tests cover the original reported failure.
 No new dependency, license change or document representation is needed.
+
+## Expanded dialog presentation, version 0.2
+
+Make or Reuse Open Source: extend the existing component with a persistent native
+input/browser presentation instead of building another family catalog or a host
+widget. Keep the same original-index selection, literal Unicode names, MRU and
+commit callback. Reuse Fl_Hold_Browser for selection/scroll/focus and leave compact
+popup preview behavior intact. Source/installed fixtures qualify mode switching,
+list commit and keyboard focus. No dependency or license change is introduced.

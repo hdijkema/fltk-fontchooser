@@ -36,6 +36,10 @@ public:
     void captions(std::string recent, std::string all, std::string empty);
     void popup(bool filter_input = false); // Blocks like a native menu; Escape/outside cancel.
     bool popup_open() const;
+    // Expanded dialogs may keep an ordinary editable field and full catalog list
+    // visible. Same catalog indexes/callback contract; silent mode switch, GUI thread.
+    void expanded(bool visible);
+    bool expanded() const;
     std::vector<int> matches(const std::string& query) const; // Sorted UTF-8 substring matches; stable catalog indexes.
     bool commit_input(); // Exact known family only; one callback, even if unchanged.
     void cancel_input();

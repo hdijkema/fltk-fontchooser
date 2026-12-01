@@ -45,3 +45,10 @@ raising the parent with SetWindowPos. The popup must remain above its owner; clo
 must restore that owner and release the grab. This tests the reported occlusion
 bug, which a capture of the popup alone cannot establish. No desktop screenshot,
 physical pointer movement or user document is involved.
+
+## Font tab and effect delivery (2026-12-01)
+
+A separate synthetic expanded control verifies visible list/hidden arrow, Down focus,
+original-index commit exactly once and silent return to compact mode. Existing native
+modal ownership, glyph/cursor/hover, cancellation and teardown fixtures still run
+against source and installed packages.

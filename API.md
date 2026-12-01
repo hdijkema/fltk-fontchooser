@@ -59,3 +59,13 @@ native keyboard, preview, callback and cancellation contracts remain authoritati
 Version 0.1.3 makes anchored palettes/search popups temporary modal menus.
 They remain above the active dialog and restore its modality/focus/grab on
 close. Browsing and cancellation still do not publish a selection.
+
+## Expanded presentation, SDK 0.2
+
+expanded(true) silently displays the same editable input above a native full-list
+browser, hiding the arrow. Give the control more than 24 logical pixels height.
+expanded(false) restores compact presentation without committing. Switching during
+an active popup throws unchanged. Indexes remain original catalog indexes; typed
+known-name/list commits update the same selection/MRU and call the host once. Down/
+F4 focuses the expanded list. Setters stay silent and literal names remain owned.
+Expanded rows use the ordinary UI face; custom font previews remain popup-only.

@@ -59,3 +59,8 @@ raising the parent with SetWindowPos. The popup must remain above its owner; clo
 must restore that owner and release the grab. This tests the reported occlusion
 bug, which a capture of the popup alone cannot establish. No desktop screenshot,
 physical pointer movement or user document is involved.
+
+Expanded mode (0.2) reuses the native input/browser and the existing catalog,
+index/callback/MRU authority. It is intended for always-visible dialog family lists;
+compact ribbon controls retain their existing popup presentation. Source and
+installed fixtures exercise both modes. See the [API](../API.md).

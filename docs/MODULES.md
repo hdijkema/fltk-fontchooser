@@ -18,3 +18,8 @@ chooser has no knowledge of the host's document, format, renderer or undo histor
 The popup implementation also owns temporary modal-menu lifetime. The native
 contract fixture checks Windows ownership and stacking above an active dialog;
 the host does not need to implement window-order workarounds.
+
+Expanded mode (0.2) reuses the native input/browser and the existing catalog,
+index/callback/MRU authority. It is intended for always-visible dialog family lists;
+compact ribbon controls retain their existing popup presentation. Source and
+installed fixtures exercise both modes. See the [API](../API.md).

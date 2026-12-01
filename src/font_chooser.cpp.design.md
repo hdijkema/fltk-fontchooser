@@ -80,3 +80,12 @@ popup above the active dialog and permits its editable/list controls to receive
 focus. Hide restores the preceding modal through FLTK; scoped focus/grab cleanup
 still runs on cancel, exceptions and anchor teardown. No global topmost flag,
 platform-specific production code or new public API is introduced.
+
+## Font tab and effect delivery (2026-12-01)
+
+Data owns borrowed parent-owned native input/arrow/browser pointers and a sorted
+row-to-catalog index map. Expanded mode hides the arrow, lays out the input over the
+full catalog, and synchronizes programmatic value with the native list. List/known typed
+commits share value/MRU/callback paths; Down/F4 focus the visible list. Compact popup
+behavior is unchanged. The expanded list uses ordinary UI text rather than expensive
+font previews.

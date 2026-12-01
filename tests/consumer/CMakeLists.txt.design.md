@@ -14,3 +14,10 @@ consumers retain native FLTK controls and independently verify the updated packa
 
 The consumer now requires 0.1.3 and runs the same native modal ownership/
 stacking fixture against the installed archive and public headers.
+
+## Font tab and effect delivery (2026-12-01)
+
+Package discovery/export now requires rebuilt Turjan SDK 0.5 for appended
+character/shaping structures. Native fontchooser source/installed consumers use SDK 0.2
+for expanded list presentation. Core-only discovery still excludes GUI/layout/render
+dependencies; normal builds remain offline.

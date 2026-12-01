@@ -167,6 +167,21 @@ int main(int argc,char** argv) {
         dark.hover = true;
         Fl::add_timeout(.03,popup_action,&dark); chooser->popup(); Fl::remove_timeout(popup_action,&dark);
         require(dark.invoked && callbacks == 2,"Dark popup altered state");
+        // Expanded dialog presentation shares catalog indexes and commit semantics.
+        window.begin(); auto* expanded = new Fl_Font_Chooser(310,10,190,220); window.end();
+        expanded->fonts(fonts); expanded->expanded(true); expanded->value(1);
+        int expanded_commits = 0;
+        expanded->callback([](Fl_Widget*,void* p) { ++*static_cast<int*>(p); },&expanded_commits);
+        auto* list = dynamic_cast<Fl_Hold_Browser*>(expanded->child(2));
+        require(expanded->expanded() && list && list->visible_r() && !expanded->child(1)->visible(),"Expanded family list retained a dropdown arrow");
+        expanded->input().take_focus(); key(expanded->input(),FL_Down);
+        require(list->contains(Fl::focus()) && !expanded->popup_open(),"Expanded Down did not focus the native list");
+        for (int row = 1; row <= list->size(); ++row) if (std::string_view(list->text(row)) == "Arial") list->value(row);
+        list->do_callback();
+        require(expanded_commits == 1 && expanded->family() == "Arial","Expanded list did not commit the original catalog index once");
+        expanded->expanded(false);
+        require(!list->visible_r() && expanded->child(1)->visible() && expanded_commits == 1,"Mode change authored a font or retained its list");
+        window.remove(expanded); delete expanded;
         // Host teardown during a nested popup must release native grabs/callbacks.
         struct Removal { Fl_Double_Window* window; Fl_Font_Chooser* chooser; } removal{&window,chooser};
         Fl::add_timeout(.03,[](void* p) { auto& value = *static_cast<Removal*>(p); value.window->remove(value.chooser); delete value.chooser; },&removal);

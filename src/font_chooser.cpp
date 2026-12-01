@@ -37,6 +37,7 @@ Fl_Font native_face(const std::string& name) {
     const auto found = faces.find(name); return found == faces.end() ? FL_HELVETICA : found->second;
 }
 struct Popup;
+struct List;
 // Retain the native button box/pressed state, using FLTK's actual choice glyph
 // instead of a label symbol which may be absent from a font or symbol table.
 struct Arrow : Fl_Button {
@@ -61,7 +62,11 @@ struct Entry : Fl_Input {
     Entry(int x, int y, int w, int h, Fl_Font_Chooser& host) : Fl_Input(x,y,w,h), owner(host) {}
     int handle(int event) override {
         if (event == FL_KEYDOWN) {
-            if (Fl::event_key() == FL_Down || Fl::event_key() == FL_F + 4) { owner.popup(std::string(value()) != owner.family()); return 1; }
+            if (Fl::event_key() == FL_Down || Fl::event_key() == FL_F + 4) {
+                if (owner.expanded()) owner.child(2)->take_focus();
+                else owner.popup(std::string(value()) != owner.family());
+                return 1;
+            }
             if (Fl::event_key() == FL_Escape) { owner.cancel_input(); return 1; }
             if (Fl::event_key() == FL_Enter || Fl::event_key() == FL_KP_Enter) { owner.commit_input(); return 1; }
         }
@@ -73,6 +78,9 @@ struct Fl_Font_Chooser::Data {
     Fl_Font_Chooser& owner;
     Entry* field;
     Fl_Button* arrow;
+    Fl_Hold_Browser* list;
+    std::vector<int> list_indexes;
+    bool expanded = false;
     std::vector<std::string> families;
     std::shared_ptr<std::vector<std::string>> recent = std::make_shared<std::vector<std::string>>();
     int selected = -1;
@@ -209,6 +217,20 @@ Fl_Font_Chooser::Fl_Font_Chooser(int x,int y,int w,int h,const char* label) : Fl
     data_->field->box(FL_FLAT_BOX);
     data_->arrow = new Arrow(x+w-24,y,24,h);
     data_->arrow->callback([](Fl_Widget*,void* p) { static_cast<Fl_Font_Chooser*>(p)->popup(); },this);
+    data_->list = new Fl_Hold_Browser(x,y+26,w,std::max(1,h-26));
+    data_->list->format_char(0); data_->list->hide();
+    data_->list->callback([](Fl_Widget*,void* p) {
+        auto& self = *static_cast<Fl_Font_Chooser*>(p); auto& d = *self.data_;
+        const auto row = d.list->value();
+        if (row < 1 || row > static_cast<int>(d.list_indexes.size())) return;
+        self.value(d.list_indexes[static_cast<std::size_t>(row-1)]);
+        d.remember(self.family()); self.set_changed(); self.do_callback();
+    },this);
+    data_->field->callback([](Fl_Widget*,void* p) {
+        auto& self = *static_cast<Fl_Font_Chooser*>(p);
+        if (self.expanded()) self.commit_input();
+    },this);
+    data_->field->when(FL_WHEN_CHANGED);
     selection_color(FL_SELECTION_COLOR); end(); resize(x,y,w,h);
 }
 Fl_Font_Chooser::~Fl_Font_Chooser() { if (data_->active) { data_->active->action = 2; data_->active->hide(); } }
@@ -216,6 +238,8 @@ void Fl_Font_Chooser::fonts(std::vector<std::string> families) {
     if (data_->active) throw std::logic_error("Cannot replace fonts during a popup");
     for (std::size_t i = 0; i < families.size(); ++i) if (families[i].empty() || std::find(families.begin(),families.begin()+i,families[i]) != families.begin()+i) throw std::invalid_argument("Font names must be nonempty and unique");
     data_->families = std::move(families); value(-1);
+    data_->list->clear(); data_->list_indexes = matches("");
+    for (auto index : data_->list_indexes) data_->list->add(data_->families[static_cast<std::size_t>(index)].c_str());
 }
 const std::vector<std::string>& Fl_Font_Chooser::fonts() const { return data_->families; }
 int Fl_Font_Chooser::value() const { return data_->selected; }
@@ -242,7 +266,22 @@ bool Fl_Font_Chooser::commit_input() {
     for (int index : indexes) if (folded(data_->families[index]) == text) { value(index); data_->remember(family()); set_changed(); do_callback(); return true; }
     return false;
 }
-void Fl_Font_Chooser::cancel_input() { data_->field->value(family().c_str()); }
+void Fl_Font_Chooser::cancel_input() {
+    data_->field->value(family().c_str());
+    int row = 0;
+    for (std::size_t i = 0; i < data_->list_indexes.size(); ++i) if (data_->list_indexes[i] == value()) row = static_cast<int>(i)+1;
+    data_->list->value(row); if (row) data_->list->middleline(row);
+}
+// Expanded mode reuses native input/browser controls, without a second catalog or
+// popup event loop. Selection stays in original catalog coordinates.
+void Fl_Font_Chooser::expanded(bool visible) {
+    if (data_->active) throw std::logic_error("Cannot change font presentation during a popup");
+    data_->expanded = visible;
+    if (visible) { data_->arrow->hide(); data_->list->show(); data_->field->box(FL_DOWN_BOX); }
+    else { data_->arrow->show(); data_->list->hide(); data_->field->box(FL_FLAT_BOX); }
+    resize(x(),y(),w(),h()); redraw();
+}
+bool Fl_Font_Chooser::expanded() const { return data_->expanded; }
 // Like a native menu, the stack popup outlives its nested wait. A tracker prevents
 // touching the chooser if a host timer destroys it while the menu is open.
 void Fl_Font_Chooser::popup(bool filter_input) {
@@ -278,6 +317,9 @@ void Fl_Font_Chooser::popup(bool filter_input) {
 // Match the native Input_Choice's inset field and 20-pixel arrow geometry.
 void Fl_Font_Chooser::resize(int x,int y,int w,int h) {
     Fl_Group::resize(x,y,w,h);
+    if (data_->expanded) {
+        data_->field->resize(x,y,w,24); data_->list->resize(x,y+24,w,std::max(1,h-24)); return;
+    }
     const int dx = Fl::box_dx(box()), dy = Fl::box_dy(box());
     const int width = std::max(1,w-Fl::box_dw(box())), height = std::max(1,h-Fl::box_dh(box()));
     const int arrow = std::min(20,width);
@@ -286,6 +328,7 @@ void Fl_Font_Chooser::resize(int x,int y,int w,int h) {
 }
 // The field owns the only frame; the arrow shares its fill and native glyph.
 void Fl_Font_Chooser::draw() {
+    if (data_->expanded) { draw_label(); draw_children(); return; }
     if (data_->arrow->color() != data_->field->color() || data_->arrow->labelcolor() != data_->field->textcolor()) {
         data_->arrow->color(data_->field->color());
         data_->arrow->labelcolor(data_->field->textcolor());
@@ -297,4 +340,10 @@ void Fl_Font_Chooser::draw() {
     }
     draw_children();
 }
-int Fl_Font_Chooser::handle(int event) { if ((event == FL_HIDE || event == FL_DEACTIVATE) && data_->active) data_->active->action = 2; return Fl_Group::handle(event); }
+int Fl_Font_Chooser::handle(int event) {
+    if ((event == FL_HIDE || event == FL_DEACTIVATE) && data_->active) data_->active->action = 2;
+    const auto handled = Fl_Group::handle(event);
+    if (data_->expanded && window() && (event == FL_MOVE || event == FL_ENTER))
+        window()->cursor(Fl::event_inside(data_->field) ? FL_CURSOR_INSERT : FL_CURSOR_ARROW);
+    return handled;
+}

@@ -62,3 +62,8 @@ visible previews and MRU behavior remain specific to font selection.
 Version 0.1.3 corrects native popup stacking inside modal dialogs.
 Synthetic Windows tests check native ownership/ordering and parent restoration,
 including when the parent is raised while its popup is open.
+
+Expanded mode (0.2) reuses the native input/browser and the existing catalog,
+index/callback/MRU authority. It is intended for always-visible dialog family lists;
+compact ribbon controls retain their existing popup presentation. Source and
+installed fixtures exercise both modes. See the [API](API.md).
