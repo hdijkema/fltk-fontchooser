@@ -1,0 +1,12 @@
+# Standalone offline component and SDK
+
+Build a static C++17 library with the fltk-fontchooser::fltk-fontchooser alias and
+installed namespace target. Reuse an existing fltk::fltk or require installed
+FLTK 1.4.5; never download a fallback. Only native developer captures require
+fltk::images. The optional example is enabled for a top-level build, not consumers.
+Tests are opt-in/display-dependent and use synthetic state.
+
+Install the archive, public headers/design and generated config/version/targets.
+The config checks FLTK transitively without document/runtime dependencies. Native
+contracts and example smoke establish source behavior; tests/consumer configures
+separately against the installed package. The repository's license remains intact.

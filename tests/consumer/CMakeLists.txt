@@ -1,0 +1,8 @@
+cmake_minimum_required(VERSION 3.24)
+project(fontchooser_installed_consumer LANGUAGES CXX)
+find_package(fltk-fontchooser 0.1 CONFIG REQUIRED)
+add_executable(fontchooser-consumer ../contracts.cpp)
+target_link_libraries(fontchooser-consumer PRIVATE fltk-fontchooser::fltk-fontchooser fltk::images)
+enable_testing()
+add_test(NAME fontchooser-installed-contracts COMMAND fontchooser-consumer)
+set_tests_properties(fontchooser-installed-contracts PROPERTIES TIMEOUT 20)

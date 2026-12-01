@@ -1,0 +1,20 @@
+# Reusable picker contract
+
+Fl_Font_Chooser is an ordinary parent-owned Fl_Group containing editable input and
+arrow. The header defines catalog/index access, candidate matching, explicit commit,
+translated captions, optional preview drawing and widget-local/shared recent history.
+It requires C++17 and FLTK only. No font files, document, storage or engine types
+cross this API.
+
+Catalog names are owned literal UTF-8. Selection indexes always address original
+input order; sorted/filter rows do not renumber the catalog. -1 represents mixed/
+empty. Setters/cancel/filter are silent; a deliberate click/Enter calls back once.
+Unknown typed text is never an authored family. Shared history owns at most six
+host-supplied names and is used only on the GUI thread; each widget keeps independent
+selection. input() borrows the parent-owned native field.
+
+Preview receives a clipped visible row and contrasted color, returns whether it
+drew, and performs no document/widget mutations or modal IO. Borrowed host resources
+must outlive all active callbacks. Errors fall back to native names. popup is a
+nested native-menu loop; Escape/outside, hide/deactivation or owner teardown close
+it. Public API.md describes exception, focus/grab and lifetime behavior.

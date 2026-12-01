@@ -1,0 +1,20 @@
+# Synthetic native behavioral qualification
+
+The desktop fixture owns two parent-owned choosers with a shared explicit MRU,
+synthetic available names and an injected row painter. It verifies silent setters,
+invalid-catalog rollback, Unicode substring matching, exact typed commits, unknown
+input rejection and recent-name deduplication. Shared history must not change the
+other widget's independent selection.
+
+Ready-state timer probes operate actual popup search fields and keyboard handlers,
+waiting for the observable native grab rather than assuming show has returned.
+Escape and outside click preserve committed selection/callback count; search/Enter
+chooses the original catalog index exactly once. Visible-row painter counts are
+bounded below the large supplied catalog. Light/dark captures are optional under
+an explicit output directory; no default state is read/written. Deleting the host
+chooser during its nested popup must release native grabs without another callback.
+
+The same source is compiled against the separately installed SDK, so public headers/
+exports/runtime ownership receive real consumer coverage. Tests use synthetic
+lists/UI only, never Word, recovery, patient files or OS clipboard. A native display
+is required; physical IME/accessibility and other platforms are not claimed.
