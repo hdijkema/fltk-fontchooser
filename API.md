@@ -55,3 +55,7 @@ Version 0.1.2 uses one native outer frame and the same inset/20-pixel choice arr
 as Fl_Input_Choice. The arrow shares input fill/ink and opens on left press; release
 cannot reopen it. The popup search retains an ordinary outer field frame. Existing
 native keyboard, preview, callback and cancellation contracts remain authoritative.
+
+Version 0.1.3 makes anchored palettes/search popups temporary modal menus.
+They remain above the active dialog and restore its modality/focus/grab on
+close. Browsing and cancellation still do not publish a selection.

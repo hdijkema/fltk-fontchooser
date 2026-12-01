@@ -11,3 +11,6 @@ choice glyph, pointer and light/dark hover behavior rather than an older archive
 
 Current dropdown-composition update requires 0.1.2. Source and installed
 consumers retain native FLTK controls and independently verify the updated package.
+
+The consumer now requires 0.1.3 and runs the same native modal ownership/
+stacking fixture against the installed archive and public headers.

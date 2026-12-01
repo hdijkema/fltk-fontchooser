@@ -70,3 +70,13 @@ draw follows Fl_Group's damage convention: repaint the outer frame only for full
 damage, then draw damaged children. Editing the input cannot erase an undamaged
 arrow. The arrow's fill/ink tracks the input and invalidates itself when changed.
 Post-popup drag/release is consumed without a command-button value or second open.
+
+## Modal dropdown ownership
+
+The popup explicitly calls set_modal before show, matching FLTK 1.4.5's
+own menu-window construction. Fl_Menu_Window alone does not set that flag. On
+Windows it supplies transient ownership through FLTK's native driver, keeps the
+popup above the active dialog and permits its editable/list controls to receive
+focus. Hide restores the preceding modal through FLTK; scoped focus/grab cleanup
+still runs on cancel, exceptions and anchor teardown. No global topmost flag,
+platform-specific production code or new public API is introduced.

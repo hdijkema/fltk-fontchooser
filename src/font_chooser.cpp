@@ -129,7 +129,9 @@ struct Popup : Fl_Menu_Window {
     Popup(Fl_Font_Chooser& chooser, int x, int y, int w, int h,
           const std::string& recent_caption, const std::string& all_caption, const std::string& empty_caption,
           Fl_Font_Chooser::Preview paint) : Fl_Menu_Window(x,y,w,h), owner(chooser), maximum_height(h) {
-        clear_border(); box(FL_BORDER_BOX); color(owner.color());
+        // Match FLTK's own menus: a normal Menu_Window is not modal by itself.
+        // Native transient ownership keeps it above the active dialog.
+        set_modal(); clear_border(); box(FL_BORDER_BOX); color(owner.color());
         search = new Fl_Input(8,8,w-16,28); search->when(FL_WHEN_CHANGED);
         search->box(owner.box()); search->textfont(owner.input().textfont()); search->textsize(owner.input().textsize()); search->cursor_color(owner.input().cursor_color());
         recent_heading = new Fl_Box(8,42,w-16,22); recent_heading->copy_label(recent_caption.c_str());

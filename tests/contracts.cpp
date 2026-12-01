@@ -22,7 +22,7 @@
 namespace {
 void require(bool value,const char* message) { if (!value) throw std::runtime_error(message); }
 void key(Fl_Widget& widget,int code) { const int saved = Fl::e_keysym; Fl::e_keysym = code; widget.handle(FL_KEYDOWN); Fl::e_keysym = saved; }
-struct Probe { std::string query; bool accept; bool invoked = false; std::string capture; bool hover = false; };
+struct Probe { std::string query; bool accept; bool invoked = false; std::string capture; bool hover = false; Fl_Window* parent = nullptr; };
 std::array<unsigned char,3> pixel(const Fl_RGB_Image& image,const Fl_Window& window,int x,int y) {
     const int px = x*image.data_w()/window.w(), py = y*image.data_h()/window.h();
     const int stride = image.ld() ? image.ld() : image.data_w()*image.d();
@@ -52,6 +52,17 @@ void popup_action(void* context) {
     for (int i = 0; i < menu->children(); ++i) if (auto* field = dynamic_cast<Fl_Input*>(menu->child(i))) input = field;
     if (!input) { Fl::repeat_timeout(.02,popup_action,context); return; }
     input->value(probe.query.c_str()); input->do_callback(); Fl::check();
+    if (probe.parent) {
+        require(Fl::modal() == menu,"Font popup did not become the active modal");
+#ifdef _WIN32
+        // Native ownership keeps the menu above the parent even after raising it.
+        require(GetWindow(fl_xid(menu),GW_OWNER) == fl_xid(probe.parent),"Font popup has no native modal owner");
+        SetWindowPos(fl_xid(probe.parent),HWND_TOP,0,0,0,0,SWP_NOMOVE|SWP_NOSIZE|SWP_NOACTIVATE);
+        auto above = GetWindow(fl_xid(probe.parent),GW_HWNDPREV);
+        while (above && above != fl_xid(menu)) above = GetWindow(above,GW_HWNDPREV);
+        require(above == fl_xid(menu),"Font popup fell behind its modal owner");
+#endif
+    }
     if (probe.hover) {
         Fl_Hold_Browser* list = nullptr;
         for (int i = 0; i < menu->children(); ++i) if (auto* browser = dynamic_cast<Fl_Hold_Browser*>(menu->child(i))) list = browser;
@@ -141,6 +152,15 @@ int main(int argc,char** argv) {
         capture.hover = true;
         Fl::add_timeout(.03,popup_action,&capture); chooser->popup(); Fl::remove_timeout(popup_action,&capture);
         require(capture.invoked && paints > 0 && paints < 100,"Popup eagerly painted every family");
+        {
+            Fl_Double_Window parent(520,540,"Synthetic modal font dialog");
+            auto* control = new Fl_Font_Chooser(24,30,270,30); control->fonts(fonts);
+            parent.end(); parent.set_modal(); parent.show(); Fl::check();
+            Probe nested{"Liberation",false}; nested.parent = &parent;
+            Fl::add_timeout(.05,popup_action,&nested); control->popup(); Fl::remove_timeout(popup_action,&nested);
+            require(nested.invoked && Fl::modal() == &parent && !Fl::grab(),"Font popup did not restore its parent modal");
+            parent.hide();
+        }
         Fl::background(36,39,43); Fl::background2(27,30,34); Fl::foreground(235,238,242);
         chooser->input().color(FL_BACKGROUND2_COLOR); chooser->input().textcolor(FL_FOREGROUND_COLOR); chooser->selection_color(fl_rgb_color(58,105,162));
         Probe dark{"",false}; if (argc == 2) dark.capture = std::string(argv[1])+"/fonts-dark.png";

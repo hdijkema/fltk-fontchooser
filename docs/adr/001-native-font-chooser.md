@@ -43,3 +43,13 @@ font dependency or new selection model. Windows tests verify glyph visibility,
 arrow/insertion cursors, light/dark row hover and unchanged selection/callbacks.
 Source native/example 2/2 and installed consumer 1/1 pass. This extends the initial
 Make or Reuse Open Source decision with no new dependency/public API.
+
+## Modal menu correction (2026-12-01)
+
+Make or Reuse Open Source: reuse the existing FLTK modal-menu mechanism.
+Source inspection of FLTK 1.4.5 Fl_Menu.cxx shows its window_with_items
+constructor calling set_modal; Fl_Menu_Window.cxx constructors alone do not.
+The WinAPI driver creates transient ownership for modal/non-modal windows.
+Use that same mechanism instead of a Windows-only always-on-top workaround.
+Native ownership/raise-order tests cover the original reported failure.
+No new dependency, license change or document representation is needed.

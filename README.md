@@ -58,3 +58,7 @@ cursor. Hover does not select a font; the widget remains FLTK-only.
 The 0.1.2 closed field follows native Fl_Input_Choice geometry: one outer frame,
 flat inset input/arrow and a standard scheme-dependent glyph. Font popup search,
 visible previews and MRU behavior remain specific to font selection.
+
+Version 0.1.3 corrects native popup stacking inside modal dialogs.
+Synthetic Windows tests check native ownership/ordering and parent restoration,
+including when the parent is raised while its popup is open.

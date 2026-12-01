@@ -36,3 +36,12 @@ Cancellation followed by release preserves callback count, selection and MRU.
 
 A field-only repaint must retain visible arrow glyph pixels. Drag/release after
 popup cancellation must leave the arrow unpressed and emit no additional callback.
+
+## Native modal stacking regression
+
+A synthetic large modal parent opens the actual popup. The fixture checks
+active modal identity, Windows GW_OWNER and native stacking order after explicitly
+raising the parent with SetWindowPos. The popup must remain above its owner; close
+must restore that owner and release the grab. This tests the reported occlusion
+bug, which a capture of the popup alone cannot establish. No desktop screenshot,
+physical pointer movement or user document is involved.

@@ -14,3 +14,7 @@
 Host -> owned family strings / optional preview callback -> chooser candidate search
 -> explicit user commit -> host FLTK callback -> host command validation. The
 chooser has no knowledge of the host's document, format, renderer or undo history.
+
+The popup implementation also owns temporary modal-menu lifetime. The native
+contract fixture checks Windows ownership and stacking above an active dialog;
+the host does not need to implement window-order workarounds.

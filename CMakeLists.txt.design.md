@@ -16,3 +16,6 @@ The public chooser header and FLTK-only dependency boundary are unchanged.
 
 Current dropdown-composition update requires 0.1.2. Source and installed
 consumers retain native FLTK controls and independently verify the updated package.
+
+Patch SDK 0.1.3 includes corrected modal popup ownership without API/ABI
+changes. Rebuild static consumers to receive the implementation correction.
