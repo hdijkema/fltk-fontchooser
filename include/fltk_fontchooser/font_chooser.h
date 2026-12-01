@@ -41,6 +41,8 @@ public:
     void cancel_input();
     void resize(int x, int y, int width, int height) override;
     int handle(int event) override;
+protected:
+    void draw() override;
 private:
     struct Data;
     std::unique_ptr<Data> data_;

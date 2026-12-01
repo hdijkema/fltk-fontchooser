@@ -36,3 +36,9 @@ Windows/MSVC Release native contracts/example pass 2/2; installed consumer passe
 1/1. Tests check visible glyph/hover pixels and the actual native cursor without
 moving the desktop pointer. Typelior source/installed suites pass 17/17 each and
 actual light/dark captures retain canonical per-face names.
+
+## Native field composition, 0.1.2
+
+Font chooser/size input must share one outer frame, native insets and arrow width.
+The contracts compare actual FLTK geometry and exercise dropdown press/cancel/
+release. Do not add a separately framed command button inside the composed field.

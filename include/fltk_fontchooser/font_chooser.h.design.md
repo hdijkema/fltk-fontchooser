@@ -18,3 +18,10 @@ drew, and performs no document/widget mutations or modal IO. Borrowed host resou
 must outlive all active callbacks. Errors fall back to native names. popup is a
 nested native-menu loop; Escape/outside, hide/deactivation or owner teardown close
 it. Public API.md describes exception, focus/grab and lifetime behavior.
+
+## Compound appearance, 0.1.2
+
+draw overrides the inherited group painter to supply one native field frame and
+shared child fill. Public font/value/popup APIs and native parent ownership remain.
+The private arrow follows native dropdown press timing; controls retain their input
+editing, Space activation and font-preview-specific popup behavior.

@@ -40,13 +40,19 @@ struct Popup;
 // Retain the native button box/pressed state, using FLTK's actual choice glyph
 // instead of a label symbol which may be absent from a font or symbol table.
 struct Arrow : Fl_Button {
-    Arrow(int x,int y,int w,int h) : Fl_Button(x,y,w,h) {}
+    Arrow(int x,int y,int w,int h) : Fl_Button(x,y,w,h) { box(FL_FLAT_BOX); }
     void draw() override {
         Fl_Button::draw();
-        fl_draw_arrow(Fl_Rect(x()+4,y()+2,std::max(1,w()-8),std::max(1,h()-4)),FL_ARROW_CHOICE,FL_ORIENT_DOWN,active_r() ? labelcolor() : fl_inactive(labelcolor()));
+        fl_draw_arrow(Fl_Rect(x(),y(),w(),h()),FL_ARROW_CHOICE,FL_ORIENT_NONE,active_r() ? labelcolor() : fl_inactive(labelcolor()));
     }
     int handle(int event) override {
         if ((event == FL_ENTER || event == FL_MOVE) && window()) window()->cursor(FL_CURSOR_ARROW);
+        // Native dropdowns open on press, rather than a command-button release.
+        if (event == FL_PUSH && active_r() && Fl::event_button() == FL_LEFT_MOUSE) {
+            if (Fl::visible_focus()) take_focus();
+            do_callback(); return 1;
+        }
+        if (event == FL_DRAG || event == FL_RELEASE) return 1;
         return Fl_Button::handle(event);
     }
 };
@@ -125,7 +131,7 @@ struct Popup : Fl_Menu_Window {
           Fl_Font_Chooser::Preview paint) : Fl_Menu_Window(x,y,w,h), owner(chooser), maximum_height(h) {
         clear_border(); box(FL_BORDER_BOX); color(owner.color());
         search = new Fl_Input(8,8,w-16,28); search->when(FL_WHEN_CHANGED);
-        search->box(owner.input().box()); search->textfont(owner.input().textfont()); search->textsize(owner.input().textsize()); search->cursor_color(owner.input().cursor_color());
+        search->box(owner.box()); search->textfont(owner.input().textfont()); search->textsize(owner.input().textsize()); search->cursor_color(owner.input().cursor_color());
         recent_heading = new Fl_Box(8,42,w-16,22); recent_heading->copy_label(recent_caption.c_str());
         recent = new List(4,66,w-8,34); recent->painter = paint;
         heading = new Fl_Box(8,104,w-16,22); heading->copy_label(all_caption.c_str());
@@ -196,11 +202,12 @@ struct Popup : Fl_Menu_Window {
 }
 
 Fl_Font_Chooser::Fl_Font_Chooser(int x,int y,int w,int h,const char* label) : Fl_Group(x,y,w,h,label), data_(std::make_unique<Data>(*this)) {
-    align(FL_ALIGN_LEFT);
+    align(FL_ALIGN_LEFT); box(FL_DOWN_BOX);
     data_->field = new Entry(x,y,std::max(1,w-24),h,*this);
+    data_->field->box(FL_FLAT_BOX);
     data_->arrow = new Arrow(x+w-24,y,24,h);
     data_->arrow->callback([](Fl_Widget*,void* p) { static_cast<Fl_Font_Chooser*>(p)->popup(); },this);
-    selection_color(FL_SELECTION_COLOR); end();
+    selection_color(FL_SELECTION_COLOR); end(); resize(x,y,w,h);
 }
 Fl_Font_Chooser::~Fl_Font_Chooser() { if (data_->active) { data_->active->action = 2; data_->active->hide(); } }
 void Fl_Font_Chooser::fonts(std::vector<std::string> families) {
@@ -266,5 +273,26 @@ void Fl_Font_Chooser::popup(bool filter_input) {
     if (menu.action == 1) { value(menu.selected); data_->remember(family()); set_changed(); do_callback(); }
     else cancel_input();
 }
-void Fl_Font_Chooser::resize(int x,int y,int w,int h) { Fl_Group::resize(x,y,w,h); data_->field->resize(x,y,std::max(1,w-24),h); data_->arrow->resize(x+w-24,y,24,h); }
+// Match the native Input_Choice's inset field and 20-pixel arrow geometry.
+void Fl_Font_Chooser::resize(int x,int y,int w,int h) {
+    Fl_Group::resize(x,y,w,h);
+    const int dx = Fl::box_dx(box()), dy = Fl::box_dy(box());
+    const int width = std::max(1,w-Fl::box_dw(box())), height = std::max(1,h-Fl::box_dh(box()));
+    const int arrow = std::min(20,width);
+    data_->field->resize(x+dx,y+dy,std::max(1,width-arrow),height);
+    data_->arrow->resize(x+dx+width-arrow,y+dy,arrow,height);
+}
+// The field owns the only frame; the arrow shares its fill and native glyph.
+void Fl_Font_Chooser::draw() {
+    if (data_->arrow->color() != data_->field->color() || data_->arrow->labelcolor() != data_->field->textcolor()) {
+        data_->arrow->color(data_->field->color());
+        data_->arrow->labelcolor(data_->field->textcolor());
+        data_->arrow->redraw();
+    }
+    if (damage() & ~FL_DAMAGE_CHILD) {
+        draw_box(Fl::scheme() ? FL_UP_BOX : box(),data_->field->color());
+        draw_label();
+    }
+    draw_children();
+}
 int Fl_Font_Chooser::handle(int event) { if ((event == FL_HIDE || event == FL_DEACTIVATE) && data_->active) data_->active->action = 2; return Fl_Group::handle(event); }

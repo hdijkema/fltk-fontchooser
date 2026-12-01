@@ -56,3 +56,17 @@ Both native and host-preview ink contrast against the actual row background.
 Leaving restores ordinary painting; hover never changes candidate/committed value,
 MRU or callback count. Native Windows tests verify the actual cursor and row pixels
 in both palettes, not just private state.
+
+## Compound field alignment, 0.1.2
+
+The chooser has one native outer frame, an inset flat input and a 20-pixel flat
+arrow. resize uses the same native box insets as Fl_Input_Choice; draw shares the
+input fill/ink with the arrow and uses the exact native choice-arrow rectangle.
+The popup's search field takes its frame from the owner, not the flat inner input.
+Arrow opens on left press like a native dropdown; release does not invoke it again.
+All entry/search/commit/MRU/teardown paths remain the existing FLTK implementation.
+
+draw follows Fl_Group's damage convention: repaint the outer frame only for full
+damage, then draw damaged children. Editing the input cannot erase an undamaged
+arrow. The arrow's fill/ink tracks the input and invalidates itself when changed.
+Post-popup drag/release is consumed without a command-button value or second open.

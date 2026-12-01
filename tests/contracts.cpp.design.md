@@ -29,3 +29,10 @@ versus insertion cursor; this does not physically move the desktop pointer. An
 inner-button pixel check catches a blank choice glyph without counting its border.
 Optional explicit captures retain the hovered row. Installed consumers execute the
 same contract source; non-Windows cursor internals are not qualified.
+
+The 0.1.2 fixture compares the composed field geometry with an actual native
+Fl_Input_Choice and opens the font popup through its real arrow's left-press path.
+Cancellation followed by release preserves callback count, selection and MRU.
+
+A field-only repaint must retain visible arrow glyph pixels. Drag/release after
+popup cancellation must leave the arrow unpressed and emit no additional callback.

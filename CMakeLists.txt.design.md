@@ -13,3 +13,6 @@ separately against the installed package. The repository's license remains intac
 
 Version 0.1.1 packages native-scheme choice drawing and pointer/hover feedback.
 The public chooser header and FLTK-only dependency boundary are unchanged.
+
+Current dropdown-composition update requires 0.1.2. Source and installed
+consumers retain native FLTK controls and independently verify the updated package.

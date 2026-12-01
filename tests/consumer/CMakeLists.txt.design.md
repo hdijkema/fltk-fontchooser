@@ -8,3 +8,6 @@ The test needs a desktop, has a deadline and touches no user/application data.
 
 Require 0.1.1 so the independent installed contract exercises the corrected
 choice glyph, pointer and light/dark hover behavior rather than an older archive.
+
+Current dropdown-composition update requires 0.1.2. Source and installed
+consumers retain native FLTK controls and independently verify the updated package.

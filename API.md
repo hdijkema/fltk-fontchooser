@@ -50,3 +50,8 @@ arrow cursor; only editable input uses an insertion cursor. A theme-derived hove
 accent is separate from selection and emits no callback or MRU change. Only the
 previous/new hovered rows are invalidated. Row painters receive contrasted ink for
 normal, hovered and selected rows. Public APIs remain unchanged in version 0.1.1.
+
+Version 0.1.2 uses one native outer frame and the same inset/20-pixel choice arrow
+as Fl_Input_Choice. The arrow shares input fill/ink and opens on left press; release
+cannot reopen it. The popup search retains an ordinary outer field frame. Existing
+native keyboard, preview, callback and cancellation contracts remain authoritative.

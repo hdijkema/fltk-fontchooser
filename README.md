@@ -54,3 +54,7 @@ Sources retain the repository's LGPL-2.1-or-later licensing.
 Version 0.1.1 uses native-scheme choice-arrow drawing, an arrow cursor over preview
 rows and a palette-derived per-row hover accent. Search retains its insertion
 cursor. Hover does not select a font; the widget remains FLTK-only.
+
+The 0.1.2 closed field follows native Fl_Input_Choice geometry: one outer frame,
+flat inset input/arrow and a standard scheme-dependent glyph. Font popup search,
+visible previews and MRU behavior remain specific to font selection.

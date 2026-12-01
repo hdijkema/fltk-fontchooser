@@ -3,6 +3,7 @@
 #include <FL/Fl.H>
 #include <FL/Fl_Double_Window.H>
 #include <FL/Fl_Input.H>
+#include <FL/Fl_Input_Choice.H>
 #include <FL/Fl_Button.H>
 #include <FL/Fl_Hold_Browser.H>
 #include <FL/Fl_RGB_Image.H>
@@ -94,15 +95,26 @@ int main(int argc,char** argv) {
         auto* sibling = new Fl_Font_Chooser(24,90,270,30); sibling->fonts(fonts); sibling->recent_history(history);
         chooser->callback([](Fl_Widget*,void* p) { ++*static_cast<int*>(p); },&callbacks);
         chooser->preview([&](const std::string& name,int x,int y,int w,int h,Fl_Color ink) { ++paints; fl_color(ink); fl_font(FL_HELVETICA,17); fl_draw(name.c_str(),x,y,w,h,FL_ALIGN_LEFT|FL_ALIGN_INSIDE,nullptr,0); return true; });
+        auto* native_size = new Fl_Input_Choice(24,150,270,30);
         window.end(); window.show(); Fl::check();
+        require(chooser->input().x()-chooser->x() == native_size->input()->x()-native_size->x() &&
+                chooser->input().h() == native_size->input()->h() &&
+                chooser->child(1)->w() == native_size->menubutton()->w(),
+                "Font chooser geometry differs from the native compound input");
         // Inspect only the inner button region: border pixels cannot hide a missing glyph.
-        const auto* arrow = dynamic_cast<Fl_Button*>(chooser->child(1)); require(arrow,"Missing dropdown button");
+        auto* arrow = dynamic_cast<Fl_Button*>(chooser->child(1)); require(arrow,"Missing dropdown button");
         std::unique_ptr<Fl_RGB_Image> initial(fl_capture_window(&window,0,0,window.w(),window.h()));
-        unsigned char r,g,b; Fl::get_color(arrow->labelcolor(),r,g,b); int glyph = 0;
-        for (int y = arrow->y()+4; y < arrow->y()+arrow->h()-4; ++y) for (int x = arrow->x()+4; x < arrow->x()+arrow->w()-4; ++x)
-            if (pixel(*initial,window,x,y) == std::array<unsigned char,3>{r,g,b}) ++glyph;
-        require(glyph > 2,"Dropdown glyph disappeared inside its native button");
+        auto glyph_pixels = [&](const Fl_RGB_Image& image) {
+            unsigned char r,g,b; Fl::get_color(arrow->labelcolor(),r,g,b); int glyph = 0;
+            for (int y = arrow->y()+4; y < arrow->y()+arrow->h()-4; ++y) for (int x = arrow->x()+4; x < arrow->x()+arrow->w()-4; ++x)
+                if (pixel(image,window,x,y) == std::array<unsigned char,3>{r,g,b}) ++glyph;
+            return glyph;
+        };
+        require(glyph_pixels(*initial) > 2,"Dropdown glyph disappeared inside its native button");
         chooser->value(1); require(callbacks == 0 && chooser->family() == "Century","Setter emitted a callback");
+        chooser->input().redraw(); Fl::check();
+        std::unique_ptr<Fl_RGB_Image> edited(fl_capture_window(&window,0,0,window.w(),window.h()));
+        require(edited && glyph_pixels(*edited) > 2,"Editing the field erased the undamaged dropdown arrow");
         require(chooser->matches("liberation").size() == 2 && chooser->matches("Z\xC3\x89").size() == 1,"Unicode name filtering failed");
         bool invalid = false; try { chooser->fonts({"Repeated","Repeated"}); } catch (const std::invalid_argument&) { invalid = true; }
         require(invalid && chooser->family() == "Century","Invalid catalog damaged selection");
@@ -112,6 +124,12 @@ int main(int argc,char** argv) {
         require(std::string(chooser->input().value()) == "Arial","Cancelled query survived");
         chooser->recent_fonts({"Century","unknown","Century","Arial"}); require(chooser->recent_fonts().size() == 2 && callbacks == 1,"Recent catalog validation failed");
         const auto old_recent = chooser->recent_fonts();
+        Probe pressed{"",false}; Fl::add_timeout(.03,popup_action,&pressed);
+        const int old_button = Fl::e_keysym; Fl::e_keysym = FL_Button+FL_LEFT_MOUSE;
+        arrow->handle(FL_PUSH); arrow->handle(FL_DRAG); arrow->handle(FL_RELEASE); Fl::e_keysym = old_button;
+        Fl::remove_timeout(popup_action,&pressed);
+        require(pressed.invoked && !arrow->value() && callbacks == 1 && chooser->recent_fonts() == old_recent,
+                "Dropdown press did not open or cancellation/release invoked a command");
         Probe cancel{"Liberation",false}; Fl::add_timeout(.03,popup_action,&cancel); chooser->popup(); Fl::remove_timeout(popup_action,&cancel);
         require(cancel.invoked && !chooser->popup_open() && !Fl::grab() && callbacks == 1 && chooser->family() == "Arial" && chooser->recent_fonts() == old_recent,"Popup cancellation changed committed state");
         Probe accept{"cent",true}; Fl::add_timeout(.03,popup_action,&accept); chooser->popup(); Fl::remove_timeout(popup_action,&accept);
