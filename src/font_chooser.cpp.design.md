@@ -39,3 +39,20 @@ Native contracts and the installed consumer exercise cancellation, one callback,
 UTF-8/literal matching, shared MRU versus independent selection, outside click,
 bounded visible-row drawing, light/dark and deletion during a nested popup.
 Physical IME/accessibility/non-Windows behavior remains unqualified.
+
+## Native arrows, hover and palette (0.1.1)
+
+Arrow retains Fl_Button handling/box and uses fl_draw_arrow with FL_ARROW_CHOICE,
+so the glyph follows the active FLTK scheme independently of label-symbol support.
+Popup copies the owner's background and input box/font/size/cursor properties;
+section headings derive their face/size from that input. There is no CSS dependency.
+
+List tracks a hovered row separately from its native selected value. Popup resolves
+root mouse coordinates after native dispatch/scrolling, uses an arrow over lists
+and an insertion cursor only over the search field. Hover invalidates the previous
+and next row through redraw_line; filtering clears hover before rebuilding rows.
+Selected rows keep selection_color; other hovered rows mix selection/background.
+Both native and host-preview ink contrast against the actual row background.
+Leaving restores ordinary painting; hover never changes candidate/committed value,
+MRU or callback count. Native Windows tests verify the actual cursor and row pixels
+in both palettes, not just private state.

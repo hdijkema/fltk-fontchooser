@@ -3,6 +3,7 @@
 #include <FL/Fl.H>
 #include <FL/Fl_Double_Window.H>
 #include <FL/Fl_Input.H>
+#include <FL/Fl_Button.H>
 #include <FL/Fl_Hold_Browser.H>
 #include <FL/Fl_RGB_Image.H>
 #include <FL/Fl_PNG_Image.H>
@@ -12,10 +13,36 @@
 #include <filesystem>
 #include <iostream>
 #include <stdexcept>
+#include <array>
+#ifdef _WIN32
+#define NOMINMAX
+#include <FL/platform.H>
+#endif
 namespace {
 void require(bool value,const char* message) { if (!value) throw std::runtime_error(message); }
 void key(Fl_Widget& widget,int code) { const int saved = Fl::e_keysym; Fl::e_keysym = code; widget.handle(FL_KEYDOWN); Fl::e_keysym = saved; }
-struct Probe { std::string query; bool accept; bool invoked = false; std::string capture; };
+struct Probe { std::string query; bool accept; bool invoked = false; std::string capture; bool hover = false; };
+std::array<unsigned char,3> pixel(const Fl_RGB_Image& image,const Fl_Window& window,int x,int y) {
+    const int px = x*image.data_w()/window.w(), py = y*image.data_h()/window.h();
+    const int stride = image.ld() ? image.ld() : image.data_w()*image.d();
+    const auto* at = reinterpret_cast<const unsigned char*>(image.data()[0])+py*stride+px*image.d();
+    return {at[0],at[1],at[2]};
+}
+void move(Fl_Window& window,int x,int y) {
+    const int old_x = Fl::e_x, old_y = Fl::e_y, old_rx = Fl::e_x_root, old_ry = Fl::e_y_root;
+    Fl::e_x = x; Fl::e_y = y; Fl::e_x_root = window.x_root()+x; Fl::e_y_root = window.y_root()+y;
+    window.handle(FL_MOVE); Fl::flush();
+    Fl::e_x = old_x; Fl::e_y = old_y; Fl::e_x_root = old_rx; Fl::e_y_root = old_ry;
+}
+void cursor(Fl_Window& window,bool text) {
+#ifdef _WIN32
+    const auto native = fl_xid(&window);
+    SendMessage(native,WM_SETCURSOR,reinterpret_cast<WPARAM>(native),MAKELPARAM(HTCLIENT,WM_MOUSEMOVE));
+    require(GetCursor() == LoadCursor(nullptr,text ? IDC_IBEAM : IDC_ARROW),"Popup cursor did not match editable/list region");
+#else
+    (void)window; (void)text;
+#endif
+}
 // Invoke real popup search and keyboard paths from the menu's nested event loop.
 void popup_action(void* context) {
     auto& probe = *static_cast<Probe*>(context); auto* menu = Fl::grab();
@@ -24,6 +51,24 @@ void popup_action(void* context) {
     for (int i = 0; i < menu->children(); ++i) if (auto* field = dynamic_cast<Fl_Input*>(menu->child(i))) input = field;
     if (!input) { Fl::repeat_timeout(.02,popup_action,context); return; }
     input->value(probe.query.c_str()); input->do_callback(); Fl::check();
+    if (probe.hover) {
+        Fl_Hold_Browser* list = nullptr;
+        for (int i = 0; i < menu->children(); ++i) if (auto* browser = dynamic_cast<Fl_Hold_Browser*>(menu->child(i))) list = browser;
+        require(list && list->size() > 2,"Hover fixture has no visible list");
+        const int row = list->value() == 1 ? 2 : 1;
+        const int px = list->x()+4, py = list->y()+17+(row-1)*34-list->vposition();
+        const auto selected = list->value();
+        move(*menu,input->x()+12,input->y()+12); cursor(*menu,true);
+        std::unique_ptr<Fl_RGB_Image> before(fl_capture_window(menu,0,0,menu->w(),menu->h()));
+        move(*menu,px+6,py); cursor(*menu,false);
+        std::unique_ptr<Fl_RGB_Image> after(fl_capture_window(menu,0,0,menu->w(),menu->h()));
+        require(before && after && pixel(*before,*menu,px,py) != pixel(*after,*menu,px,py),"Font hover produced no visible row accent");
+        require(list->value() == selected,"Hover changed the candidate selection");
+        move(*menu,10,input->y()+input->h()+3);
+        std::unique_ptr<Fl_RGB_Image> cleared(fl_capture_window(menu,0,0,menu->w(),menu->h()));
+        require(cleared && pixel(*cleared,*menu,px,py) == pixel(*before,*menu,px,py),"Leaving font row retained stale hover ink");
+        move(*menu,px+6,py);
+    }
     if (!probe.capture.empty()) {
         std::unique_ptr<Fl_RGB_Image> image(fl_capture_window(menu,0,0,menu->w(),menu->h()));
         require(image && fl_write_png(probe.capture.c_str(),image.get()) == 0,"Cannot capture popup");
@@ -50,6 +95,13 @@ int main(int argc,char** argv) {
         chooser->callback([](Fl_Widget*,void* p) { ++*static_cast<int*>(p); },&callbacks);
         chooser->preview([&](const std::string& name,int x,int y,int w,int h,Fl_Color ink) { ++paints; fl_color(ink); fl_font(FL_HELVETICA,17); fl_draw(name.c_str(),x,y,w,h,FL_ALIGN_LEFT|FL_ALIGN_INSIDE,nullptr,0); return true; });
         window.end(); window.show(); Fl::check();
+        // Inspect only the inner button region: border pixels cannot hide a missing glyph.
+        const auto* arrow = dynamic_cast<Fl_Button*>(chooser->child(1)); require(arrow,"Missing dropdown button");
+        std::unique_ptr<Fl_RGB_Image> initial(fl_capture_window(&window,0,0,window.w(),window.h()));
+        unsigned char r,g,b; Fl::get_color(arrow->labelcolor(),r,g,b); int glyph = 0;
+        for (int y = arrow->y()+4; y < arrow->y()+arrow->h()-4; ++y) for (int x = arrow->x()+4; x < arrow->x()+arrow->w()-4; ++x)
+            if (pixel(*initial,window,x,y) == std::array<unsigned char,3>{r,g,b}) ++glyph;
+        require(glyph > 2,"Dropdown glyph disappeared inside its native button");
         chooser->value(1); require(callbacks == 0 && chooser->family() == "Century","Setter emitted a callback");
         require(chooser->matches("liberation").size() == 2 && chooser->matches("Z\xC3\x89").size() == 1,"Unicode name filtering failed");
         bool invalid = false; try { chooser->fonts({"Repeated","Repeated"}); } catch (const std::invalid_argument&) { invalid = true; }
@@ -68,11 +120,13 @@ int main(int argc,char** argv) {
         require(callbacks == 2 && chooser->family() == "Century","Outside click authored a font change");
         paints = 0;
         Probe capture{"",false}; if (argc == 2) { std::filesystem::create_directories(argv[1]); capture.capture = std::string(argv[1])+"/fonts-light.png"; }
+        capture.hover = true;
         Fl::add_timeout(.03,popup_action,&capture); chooser->popup(); Fl::remove_timeout(popup_action,&capture);
         require(capture.invoked && paints > 0 && paints < 100,"Popup eagerly painted every family");
         Fl::background(36,39,43); Fl::background2(27,30,34); Fl::foreground(235,238,242);
         chooser->input().color(FL_BACKGROUND2_COLOR); chooser->input().textcolor(FL_FOREGROUND_COLOR); chooser->selection_color(fl_rgb_color(58,105,162));
         Probe dark{"",false}; if (argc == 2) dark.capture = std::string(argv[1])+"/fonts-dark.png";
+        dark.hover = true;
         Fl::add_timeout(.03,popup_action,&dark); chooser->popup(); Fl::remove_timeout(popup_action,&dark);
         require(dark.invoked && callbacks == 2,"Dark popup altered state");
         // Host teardown during a nested popup must release native grabs/callbacks.

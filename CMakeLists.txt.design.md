@@ -10,3 +10,6 @@ Install the archive, public headers/design and generated config/version/targets.
 The config checks FLTK transitively without document/runtime dependencies. Native
 contracts and example smoke establish source behavior; tests/consumer configures
 separately against the installed package. The repository's license remains intact.
+
+Version 0.1.1 packages native-scheme choice drawing and pointer/hover feedback.
+The public chooser header and FLTK-only dependency boundary are unchanged.

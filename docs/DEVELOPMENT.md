@@ -26,3 +26,13 @@ consecutive focused runs after hiding completion and bounding the nested wait.
 Actual light/dark native captures are inspected. No new C++ compiler warnings.
 This is bounded functional evidence, not a representative performance/accessibility
 or other-platform claim.
+
+## Pointer/theme feedback, 0.1.1
+
+The owner/input supplies the popup palette and editing properties. Native choice
+arrow drawing replaces a font/symbol label. Hover is separate row paint state,
+updated after native events so scrolling is included; only old/new rows redraw.
+Windows/MSVC Release native contracts/example pass 2/2; installed consumer passes
+1/1. Tests check visible glyph/hover pixels and the actual native cursor without
+moving the desktop pointer. Typelior source/installed suites pass 17/17 each and
+actual light/dark captures retain canonical per-face names.

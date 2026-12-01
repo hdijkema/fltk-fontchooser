@@ -32,3 +32,14 @@ Primary APIs: [FLTK Browser](https://www.fltk.org/doc-1.4/classFl__Browser.html)
 [Menu Window](https://www.fltk.org/doc-1.4/classFl__Menu__Window.html), and the installed
 1.4.5 public headers. Tests and source-backed contracts take precedence over a
 visual resemblance to Word; no Word/accessibility equivalence is claimed.
+
+## Pointer/style correction, version 0.1.1
+
+Source inspection of FLTK 1.4.5 fl_draw.H and Fl_Input_Choice.H supports reusing
+fl_draw_arrow(FL_ARROW_CHOICE) rather than a label-symbol workaround. Retain the
+host/native box, palette and editing face, with list hover derived from those
+colors. Reuse native browser row damage and cursor APIs; do not introduce a skin,
+font dependency or new selection model. Windows tests verify glyph visibility,
+arrow/insertion cursors, light/dark row hover and unchanged selection/callbacks.
+Source native/example 2/2 and installed consumer 1/1 pass. This extends the initial
+Make or Reuse Open Source decision with no new dependency/public API.

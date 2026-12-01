@@ -18,3 +18,14 @@ The same source is compiled against the separately installed SDK, so public head
 exports/runtime ownership receive real consumer coverage. Tests use synthetic
 lists/UI only, never Word, recovery, patient files or OS clipboard. A native display
 is required; physical IME/accessibility and other platforms are not claimed.
+
+## Pointer and style feedback
+
+Light/dark probes move through the actual popup search/list/header by scoped FLTK
+event coordinates. They verify a different row gains a visible background, restores
+exactly after leaving and never changes the native candidate or commit count.
+Windows WM_SETCURSOR/GetCursor checks the popup's own HWND for the actual arrow
+versus insertion cursor; this does not physically move the desktop pointer. An
+inner-button pixel check catches a blank choice glyph without counting its border.
+Optional explicit captures retain the hovered row. Installed consumers execute the
+same contract source; non-Windows cursor internals are not qualified.

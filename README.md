@@ -50,3 +50,7 @@ theme/document-font grouping, font installation or font-variant selection UI yet
 [API](API.md), [modules](docs/MODULES.md), [development](docs/DEVELOPMENT.md) and
 [reuse decision](docs/adr/001-native-font-chooser.md) document behavior and ownership.
 Sources retain the repository's LGPL-2.1-or-later licensing.
+
+Version 0.1.1 uses native-scheme choice-arrow drawing, an arrow cursor over preview
+rows and a palette-derived per-row hover accent. Search retains its insertion
+cursor. Hover does not select a font; the widget remains FLTK-only.

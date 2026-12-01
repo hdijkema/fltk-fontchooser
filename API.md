@@ -43,3 +43,10 @@ shared MRU but leaves other widgets' committed selections independent. The host
 can persist/restore this UI preference explicitly; the component never does so.
 captions owns translated Recent/All/No-matches strings. Native colors come from the
 input/current palette and inherited selection_color, without a theme dependency.
+
+The arrow uses FLTK's native choice drawing and active scheme. Popup background,
+input box/font/size and cursor ink follow the owning widget/input. Lists use the
+arrow cursor; only editable input uses an insertion cursor. A theme-derived hover
+accent is separate from selection and emits no callback or MRU change. Only the
+previous/new hovered rows are invalidated. Row painters receive contrasted ink for
+normal, hovered and selected rows. Public APIs remain unchanged in version 0.1.1.

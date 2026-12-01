@@ -37,6 +37,19 @@ Fl_Font native_face(const std::string& name) {
     const auto found = faces.find(name); return found == faces.end() ? FL_HELVETICA : found->second;
 }
 struct Popup;
+// Retain the native button box/pressed state, using FLTK's actual choice glyph
+// instead of a label symbol which may be absent from a font or symbol table.
+struct Arrow : Fl_Button {
+    Arrow(int x,int y,int w,int h) : Fl_Button(x,y,w,h) {}
+    void draw() override {
+        Fl_Button::draw();
+        fl_draw_arrow(Fl_Rect(x()+4,y()+2,std::max(1,w()-8),std::max(1,h()-4)),FL_ARROW_CHOICE,FL_ORIENT_DOWN,active_r() ? labelcolor() : fl_inactive(labelcolor()));
+    }
+    int handle(int event) override {
+        if ((event == FL_ENTER || event == FL_MOVE) && window()) window()->cursor(FL_CURSOR_ARROW);
+        return Fl_Button::handle(event);
+    }
+};
 struct Entry : Fl_Input {
     Fl_Font_Chooser& owner;
     Entry(int x, int y, int w, int h, Fl_Font_Chooser& host) : Fl_Input(x,y,w,h), owner(host) {}
@@ -69,13 +82,29 @@ struct Fl_Font_Chooser::Data {
 namespace {
 struct List : Fl_Hold_Browser {
     Fl_Font_Chooser::Preview painter;
+    int hovered = 0;
     List(int x, int y, int w, int h) : Fl_Hold_Browser(x,y,w,h) { textsize(17); has_scrollbar(VERTICAL); when(FL_WHEN_RELEASE); }
     int item_height(void*) const override { return 34; }
     int item_width(void*) const override { return std::max(0, w() - 24); }
+    // Hover owns only paint state; native selection, MRU and callbacks stay intact.
+    void hover(int px,int py) {
+        int bx,by,bw,bh; bbox(bx,by,bw,bh);
+        int line = 0;
+        if (px >= bx && px < bx+bw && py >= by && py < by+bh) {
+            line = (py-by+vposition())/34+1; if (line > size()) line = 0;
+        }
+        if (line == hovered) return;
+        const auto old = hovered; hovered = line;
+        if (old > 0) redraw_line(item_at(old));
+        if (hovered > 0) redraw_line(item_at(hovered));
+    }
+    void reset_hover() { hover(-1,-1); }
     void item_draw(void* item, int x, int y, int w, int h) const override {
         const std::string name = item_text(item);
-        const auto ink = item_selected(item) ? fl_contrast(textcolor(), selection_color()) : textcolor();
+        const auto background = item_selected(item) ? selection_color() : lineno(item) == hovered ? fl_color_average(selection_color(),color(),.18f) : color();
+        const auto ink = fl_contrast(textcolor(),background);
         fl_push_clip(x,y,w,h);
+        fl_color(background); fl_rectf(x,y,w,h);
         bool drawn = false;
         if (painter) { try { drawn = painter(name,x+8,y,w-16,h,ink); } catch (...) {} }
         if (!drawn) { fl_color(ink); fl_font(native_face(name),17); fl_draw(name.c_str(),x+8,y,w-16,h,FL_ALIGN_LEFT | FL_ALIGN_INSIDE,nullptr,0); }
@@ -94,14 +123,17 @@ struct Popup : Fl_Menu_Window {
     Popup(Fl_Font_Chooser& chooser, int x, int y, int w, int h,
           const std::string& recent_caption, const std::string& all_caption, const std::string& empty_caption,
           Fl_Font_Chooser::Preview paint) : Fl_Menu_Window(x,y,w,h), owner(chooser), maximum_height(h) {
-        clear_border(); box(FL_BORDER_BOX); color(FL_BACKGROUND_COLOR);
+        clear_border(); box(FL_BORDER_BOX); color(owner.color());
         search = new Fl_Input(8,8,w-16,28); search->when(FL_WHEN_CHANGED);
+        search->box(owner.input().box()); search->textfont(owner.input().textfont()); search->textsize(owner.input().textsize()); search->cursor_color(owner.input().cursor_color());
         recent_heading = new Fl_Box(8,42,w-16,22); recent_heading->copy_label(recent_caption.c_str());
         recent = new List(4,66,w-8,34); recent->painter = paint;
         heading = new Fl_Box(8,104,w-16,22); heading->copy_label(all_caption.c_str());
         all = new List(4,130,w-8,h-134); all->painter = std::move(paint);
         empty = new Fl_Box(8,80,w-16,48); empty->copy_label(empty_caption.c_str()); empty->hide();
-        for (auto* box : {heading,recent_heading}) { box->align(FL_ALIGN_LEFT | FL_ALIGN_INSIDE); box->labelfont(FL_HELVETICA_BOLD); box->labelsize(13); }
+        const auto face = owner.input().textfont();
+        const auto heading_face = face <= FL_COURIER_BOLD_ITALIC ? face | FL_BOLD : face;
+        for (auto* box : {heading,recent_heading}) { box->align(FL_ALIGN_LEFT | FL_ALIGN_INSIDE); box->labelfont(heading_face); box->labelsize(std::max(8,owner.input().textsize()-1)); }
         for (auto* list : {recent,all}) { list->box(FL_NO_BOX); list->color(owner.input().color()); list->textcolor(owner.input().textcolor()); list->selection_color(owner.selection_color()); }
         search->color(owner.input().color()); search->textcolor(owner.input().textcolor()); search->selection_color(owner.selection_color());
         heading->labelcolor(owner.input().textcolor()); recent_heading->labelcolor(owner.input().textcolor()); empty->labelcolor(owner.input().textcolor());
@@ -115,6 +147,7 @@ struct Popup : Fl_Menu_Window {
     // Query changes affect only candidate rows. The committed family remains in
     // the owner until a deliberate click/Enter commits one original catalog index.
     void filter() {
+        all->reset_hover(); recent->reset_hover();
         indexes = owner.matches(search->value()); all->clear(); recent->clear(); recent_indexes.clear();
         for (int index : indexes) all->add(owner.fonts()[index].c_str());
         if (!search->value()[0]) {
@@ -147,7 +180,17 @@ struct Popup : Fl_Menu_Window {
             if (delta && !indexes.empty()) { all->value(std::clamp(all->value()+delta,1,static_cast<int>(indexes.size()))); all->make_visible(all->value()); return 1; }
             return search->handle(event);
         }
-        return Fl_Menu_Window::handle(event);
+        const int handled = Fl_Menu_Window::handle(event);
+        if (!shown()) return handled;
+        if (event == FL_ENTER || event == FL_MOVE || event == FL_PUSH || event == FL_DRAG || event == FL_RELEASE || event == FL_MOUSEWHEEL) {
+            const int px = Fl::event_x_root()-x_root(), py = Fl::event_y_root()-y_root();
+            const bool editing = px >= search->x() && px < search->x()+search->w() && py >= search->y() && py < search->y()+search->h();
+            cursor(editing ? FL_CURSOR_INSERT : FL_CURSOR_ARROW);
+            all->hover(px,py); if (recent->visible_r()) recent->hover(px,py);
+            return event == FL_ENTER || event == FL_MOVE ? 1 : handled;
+        }
+        if (event == FL_LEAVE) { all->reset_hover(); recent->reset_hover(); cursor(FL_CURSOR_ARROW); }
+        return handled;
     }
 };
 }
@@ -155,7 +198,7 @@ struct Popup : Fl_Menu_Window {
 Fl_Font_Chooser::Fl_Font_Chooser(int x,int y,int w,int h,const char* label) : Fl_Group(x,y,w,h,label), data_(std::make_unique<Data>(*this)) {
     align(FL_ALIGN_LEFT);
     data_->field = new Entry(x,y,std::max(1,w-24),h,*this);
-    data_->arrow = new Fl_Button(x+w-24,y,24,h,"@2v");
+    data_->arrow = new Arrow(x+w-24,y,24,h);
     data_->arrow->callback([](Fl_Widget*,void* p) { static_cast<Fl_Font_Chooser*>(p)->popup(); },this);
     selection_color(FL_SELECTION_COLOR); end();
 }
