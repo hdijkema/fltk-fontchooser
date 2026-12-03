@@ -52,3 +52,7 @@ A separate synthetic expanded control verifies visible list/hidden arrow, Down f
 original-index commit exactly once and silent return to compact mode. Existing native
 modal ownership, glyph/cursor/hover, cancellation and teardown fixtures still run
 against source and installed packages.
+
+Licensing: the owner-approved project grant is now LGPL-2.0-only WITH FLTK-exception.
+Only the attribution header changes; behavior and API contracts remain unchanged.
+See docs/LICENSING.md for third-party boundaries.

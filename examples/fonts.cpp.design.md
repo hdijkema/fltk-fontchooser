@@ -6,3 +6,7 @@ commit copies the chosen name into the note; no engine/document/storage is invol
 The default row provider therefore demonstrates actual native font-name rendering.
 --smoke schedules window closure for desktop CTest; normal startup is interactive.
 Font registration is OS metadata access, not font installation or network IO.
+
+Licensing: the owner-approved project grant is now LGPL-2.0-only WITH FLTK-exception.
+Only the attribution header changes; behavior and API contracts remain unchanged.
+See docs/LICENSING.md for third-party boundaries.

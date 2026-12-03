@@ -89,3 +89,7 @@ full catalog, and synchronizes programmatic value with the native list. List/kno
 commits share value/MRU/callback paths; Down/F4 focus the visible list. Compact popup
 behavior is unchanged. The expanded list uses ordinary UI text rather than expensive
 font previews.
+
+Licensing: the owner-approved project grant is now LGPL-2.0-only WITH FLTK-exception.
+Only the attribution header changes; behavior and API contracts remain unchanged.
+See docs/LICENSING.md for third-party boundaries.

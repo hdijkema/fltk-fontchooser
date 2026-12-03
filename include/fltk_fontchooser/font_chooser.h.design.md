@@ -33,3 +33,7 @@ native browser instead of the compact arrow. The mode switch is silent and forbi
 while a popup is active. Original catalog indexes, literal names, MRU and one callback
 per user commit remain authoritative. The host supplies enough height for a 24-pixel
 input plus list.
+
+Licensing: the owner-approved project grant is now LGPL-2.0-only WITH FLTK-exception.
+Only the attribution header changes; behavior and API contracts remain unchanged.
+See docs/LICENSING.md for third-party boundaries.

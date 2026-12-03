@@ -49,7 +49,7 @@ theme/document-font grouping, font installation or font-variant selection UI yet
 
 [API](API.md), [modules](docs/MODULES.md), [development](docs/DEVELOPMENT.md) and
 [reuse decision](docs/adr/001-native-font-chooser.md) document behavior and ownership.
-Sources retain the repository's LGPL-2.1-or-later licensing.
+Sources retain the repository's LGPL-2.0-only WITH FLTK-exception licensing.
 
 Version 0.1.1 uses native-scheme choice-arrow drawing, an arrow cursor over preview
 rows and a palette-derived per-row hover accent. Search retains its insertion
@@ -67,3 +67,12 @@ Expanded mode (0.2) reuses the native input/browser and the existing catalog,
 index/callback/MRU authority. It is intended for always-visible dialog family lists;
 compact ribbon controls retain their existing popup presentation. Source and
 installed fixtures exercise both modes. See the [API](API.md).
+
+## Project license
+
+Original project code is licensed under **LGPL-2.0-only WITH FLTK-exception**, matching
+FLTK's LGPL version 2 plus its exception. See [LICENSE](LICENSE) for the full
+grant and [licensing scope](docs/LICENSING.md) for third-party boundaries.
+
+fltk-fontchooser is based in part on the work of the
+[FLTK project](https://www.fltk.org/).

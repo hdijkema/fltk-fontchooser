@@ -15,7 +15,7 @@ qualification. Optional PNG capture uses fltk::images only in developer tests.
 
 Every maintained source/header/CMake/template has an adjacent design. Update these
 with the behavior and public API; keep any future document-engine integration in
-the consumer. The repository license remains LGPL-2.1-or-later, with FLTK supplied
+the consumer. The repository license remains LGPL-2.0-only WITH FLTK-exception, with FLTK supplied
 independently under its existing distribution terms.
 
 ## Qualified Windows profile

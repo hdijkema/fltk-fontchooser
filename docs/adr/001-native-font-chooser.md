@@ -23,7 +23,7 @@ native search/keyboard/commit/cancel paths and an installed consumer. Typelior o
 the exact engine-backed rendering/cache and document atomicity proof.
 
 C++17/FLTK-only public dependencies keep source/build/maintenance independent and
-small. Existing LGPL-2.1 licensing remains. Windows is the qualified platform;
+small. Existing LGPL-2.0 + FLTK exception licensing remains. Windows is the qualified platform;
 screen-reader/IME/other-platform and representative performance work remains.
 Cloud fonts, theme-font catalogs and style/weight selection are outside this first
 slice. Exact engine fallbacks and PDF behavior remain the host's responsibility.
