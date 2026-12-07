@@ -21,3 +21,7 @@ Package discovery/export now requires rebuilt Turjan SDK 0.5 for appended
 character/shaping structures. Native fontchooser source/installed consumers use SDK 0.2
 for expanded list presentation. Core-only discovery still excludes GUI/layout/render
 dependencies; normal builds remain offline.
+
+## Mouse fix package minimum
+
+The standalone installed consumer requires fltk-fontchooser 0.2.1, ensuring the package carries native unchanged-row mouse acceptance. The independent root mouse test verifies actual popup press/release behavior.

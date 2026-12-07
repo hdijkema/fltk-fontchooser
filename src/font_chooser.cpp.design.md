@@ -93,3 +93,13 @@ font previews.
 Licensing: the owner-approved project grant is now LGPL-2.0-only WITH FLTK-exception.
 Only the attribution header changes; behavior and API contracts remain unchanged.
 See docs/LICENSING.md for third-party boundaries.
+
+## Mouse acceptance correction (0.2.1)
+
+Popup List uses native FL_WHEN_RELEASE_ALWAYS rather than FL_WHEN_RELEASE.
+The popup preselects a current/filtered candidate; a native hold browser otherwise
+does not call back when that already-selected row is clicked. Keyboard navigation
+followed by clicking and filtered single-result clicks therefore appeared random.
+Release-always commits through the same acceptance path exactly once. Setters,
+filtering, hover and cancellation remain silent. Native mouse tests dispatch real
+FL_PUSH/FL_RELEASE through the popup, including unchanged preselected rows.

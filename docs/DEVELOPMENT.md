@@ -64,3 +64,7 @@ Expanded mode (0.2) reuses the native input/browser and the existing catalog,
 index/callback/MRU authority. It is intended for always-visible dialog family lists;
 compact ribbon controls retain their existing popup presentation. Source and
 installed fixtures exercise both modes. See the [API](../API.md).
+
+## Mouse release regression
+
+Run fontchooser-mouse with the other serial desktop cases. The preselected-row case fails under FL_WHEN_RELEASE and passes under FL_WHEN_RELEASE_ALWAYS. Do not replace native event dispatch with do_callback: that bypasses the bug.

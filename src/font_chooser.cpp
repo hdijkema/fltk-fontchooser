@@ -97,7 +97,7 @@ namespace {
 struct List : Fl_Hold_Browser {
     Fl_Font_Chooser::Preview painter;
     int hovered = 0;
-    List(int x, int y, int w, int h) : Fl_Hold_Browser(x,y,w,h) { textsize(17); has_scrollbar(VERTICAL); when(FL_WHEN_RELEASE); }
+    List(int x, int y, int w, int h) : Fl_Hold_Browser(x,y,w,h) { textsize(17); has_scrollbar(VERTICAL); when(FL_WHEN_RELEASE_ALWAYS); }
     int item_height(void*) const override { return 34; }
     int item_width(void*) const override { return std::max(0, w() - 24); }
     // Hover owns only paint state; native selection, MRU and callbacks stay intact.

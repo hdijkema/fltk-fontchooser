@@ -76,3 +76,7 @@ grant and [licensing scope](docs/LICENSING.md) for third-party boundaries.
 
 fltk-fontchooser is based in part on the work of the
 [FLTK project](https://www.fltk.org/).
+
+## Mouse selection in 0.2.1
+
+Clicking the already-preselected popup row now commits, including filtered single-result lists and a row reached by keyboard navigation. Native press/release regressions cover this alongside ordinary different-row clicks; the original behavior failed the preselected-row case.

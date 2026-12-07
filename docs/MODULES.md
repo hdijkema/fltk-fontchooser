@@ -23,3 +23,7 @@ Expanded mode (0.2) reuses the native input/browser and the existing catalog,
 index/callback/MRU authority. It is intended for always-visible dialog family lists;
 compact ribbon controls retain their existing popup presentation. Source and
 installed fixtures exercise both modes. See the [API](../API.md).
+
+## Mouse qualification
+
+[tests/mouse.cpp](../tests/mouse.cpp) dispatches real native press/release events through the popup and checks unchanged preselection. See its adjacent design for controlled failure and scope.

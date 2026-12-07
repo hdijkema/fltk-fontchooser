@@ -69,3 +69,7 @@ an active popup throws unchanged. Indexes remain original catalog indexes; typed
 known-name/list commits update the same selection/MRU and call the host once. Down/
 F4 focuses the expanded list. Setters stay silent and literal names remain owned.
 Expanded rows use the ordinary UI face; custom font previews remain popup-only.
+
+## Popup acceptance (0.2.1)
+
+A native mouse release accepts a row even if it is already the pending current/filtered candidate. Acceptance emits the ordinary callback once. Hover, filtering, programmatic setters and cancellation remain silent. Keyboard and expanded-mode contracts are unchanged.

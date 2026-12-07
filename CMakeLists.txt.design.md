@@ -26,3 +26,7 @@ Package discovery/export now requires rebuilt Turjan SDK 0.5 for appended
 character/shaping structures. Native fontchooser source/installed consumers use SDK 0.2
 for expanded list presentation. Core-only discovery still excludes GUI/layout/render
 dependencies; normal builds remain offline.
+
+## Mouse regression and package 0.2.1
+
+Adds fontchooser-mouse-tests beside contracts/example; the serial desktop CTest has a 20-second timeout. The exported 0.2.1 package contains the corrected native browser acceptance policy without a public API change.
